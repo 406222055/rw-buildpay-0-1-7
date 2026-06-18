@@ -385,6 +385,145 @@ textarea:focus {
   opacity: 0.62;
 }
 
+.deduction-section {
+  display: grid;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 12px;
+  background: var(--soft);
+}
+
+.deduction-label {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.btn-add-deduction {
+  border: 0;
+  border-radius: 4px;
+  background: var(--blue);
+  color: #fff;
+  padding: 5px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.deduction-row {
+  display: grid;
+  grid-template-columns: 1fr 100px 1fr 32px;
+  gap: 8px;
+  align-items: end;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.deduction-row:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.deduction-row label {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.deduction-row select,
+.deduction-row input {
+  padding: 6px 8px;
+  font-size: 13px;
+}
+
+.btn-remove-deduction {
+  border: 0;
+  border-radius: 4px;
+  background: var(--red);
+  color: #fff;
+  padding: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.deduction-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.deduction-total strong {
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.pay-deduction-list {
+  display: grid;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 12px;
+  background: var(--soft);
+  margin-bottom: 11px;
+}
+
+.pay-deduction-row {
+  display: grid;
+  grid-template-columns: 100px 120px 1fr;
+  gap: 8px;
+  font-size: 13px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.pay-deduction-row:last-of-type {
+  border-bottom: 0;
+}
+
+.pay-deduction-type {
+  background: #eef2ff;
+  color: var(--blue);
+  border-radius: 4px;
+  padding: 2px 8px;
+  text-align: center;
+  font-size: 12px;
+}
+
+.pay-deduction-amount {
+  color: var(--red);
+  font-weight: 600;
+}
+
+.pay-deduction-desc {
+  color: var(--muted);
+}
+
+.settlement-detail-block {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.settlement-info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.settlement-info-row strong {
+  color: var(--ink);
+}
+
 .timeline {
   display: grid;
   gap: 10px;

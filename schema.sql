@@ -70,6 +70,17 @@ CREATE TABLE settlement_requests (
   CONSTRAINT fk_settlement_project FOREIGN KEY (project_id) REFERENCES projects(id)
 );
 
+CREATE TABLE settlement_deduction_items (
+  id VARCHAR(40) PRIMARY KEY,
+  settlement_request_id VARCHAR(40) NOT NULL,
+  type VARCHAR(40) NOT NULL,
+  amount DECIMAL(14, 2) NOT NULL CHECK (amount > 0),
+  description TEXT NOT NULL,
+  CONSTRAINT fk_deduction_settlement FOREIGN KEY (settlement_request_id) REFERENCES settlement_requests(id)
+);
+
+CREATE INDEX idx_deduction_settlement ON settlement_deduction_items(settlement_request_id);
+
 CREATE TABLE project_events (
   id VARCHAR(40) PRIMARY KEY,
   project_id VARCHAR(40) NOT NULL,

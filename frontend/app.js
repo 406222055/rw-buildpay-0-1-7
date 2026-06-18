@@ -18,7 +18,11 @@ const els = {
   acceptanceForm: document.querySelector("#acceptanceForm"),
   reviewForm: document.querySelector("#reviewForm"),
   settlementForm: document.querySelector("#settlementForm"),
-  payForm: document.querySelector("#payForm")
+  payForm: document.querySelector("#payForm"),
+  deductionItems: document.querySelector("#deductionItems"),
+  deductionTotal: document.querySelector("#deductionTotal"),
+  addDeductionBtn: document.querySelector(".btn-add-deduction"),
+  payDeductionDetail: document.querySelector("#payDeductionDetail")
 };
 
 function money(value) {
@@ -121,6 +125,26 @@ function renderProjectList() {
 }
 
 function renderSummary(project) {
+  const settled = project.settlementRequests.find(item => item.status === "paid");
+  const settlementBlock = settled
+    ? `
+      <div class="settlement-detail-block">
+        <span class="deduction-label">结算信息</span>
+        <div class="settlement-info-row"><span>申请金额</span><strong>${money(settled.requestedAmount)}</strong></div>
+        ${settled.deductionItems && settled.deductionItems.length > 0
+          ? settled.deductionItems.map(item => `
+            <div class="pay-deduction-row">
+              <span class="pay-deduction-type">${item.type}</span>
+              <span class="pay-deduction-amount">${money(item.amount)}</span>
+              <span class="pay-deduction-desc">${item.description || "-"}</span>
+            </div>
+          `).join("")
+          : ""}
+        <div class="deduction-total"><span>扣减合计</span><strong>${money(settled.deduction)}</strong></div>
+        <div class="deduction-total"><span>实付金额</span><strong>${money(settled.finalAmount)}</strong></div>
+      </div>
+    `
+    : "";
   els.projectSummary.innerHTML = `
     <div class="summary-grid">
       <div class="summary-main">
@@ -132,6 +156,7 @@ function renderSummary(project) {
       <div class="mini"><span>已支付</span><strong>${money(project.paidAmount)}</strong></div>
       <div class="mini"><span>截止日期</span><strong>${project.deadline}</strong></div>
     </div>
+    ${settlementBlock}
   `;
   els.updatedAt.textContent = `更新于 ${dateTime(project.updatedAt)}`;
 }
@@ -173,6 +198,42 @@ function renderTimeline(project) {
   `;
 }
 
+const DEDUCTION_TYPES = ["质量扣减", "工期扣减", "违约扣减", "变更扣减", "其他扣减"];
+
+let deductionRows = [];
+
+function addDeductionRow(type, amount, description) {
+  const index = deductionRows.length;
+  deductionRows.push({ type: type || DEDUCTION_TYPES[0], amount: amount || 0, description: description || "" });
+  renderDeductionItems();
+}
+
+function removeDeductionRow(index) {
+  deductionRows.splice(index, 1);
+  renderDeductionItems();
+}
+
+function renderDeductionItems() {
+  els.deductionItems.innerHTML = deductionRows.map((row, index) => `
+    <div class="deduction-row" data-index="${index}">
+      <label>扣减类型
+        <select data-field="type">
+          ${DEDUCTION_TYPES.map(t => `<option value="${t}"${row.type === t ? " selected" : ""}>${t}</option>`).join("")}
+        </select>
+      </label>
+      <label>金额<input type="number" min="0" step="0.01" data-field="amount" value="${row.amount}" /></label>
+      <label>说明<input type="text" data-field="description" value="${row.description}" placeholder="扣减原因说明" /></label>
+      <button type="button" class="btn-remove-deduction" data-index="${index}" title="删除此条">✕</button>
+    </div>
+  `).join("");
+  updateDeductionTotal();
+}
+
+function updateDeductionTotal() {
+  const total = deductionRows.reduce((sum, row) => sum + Number(row.amount || 0), 0);
+  els.deductionTotal.textContent = money(total);
+}
+
 function setFormDisabled(form, disabled) {
   form.setAttribute("aria-disabled", disabled ? "true" : "false");
   [...form.elements].forEach(element => {
@@ -191,9 +252,49 @@ function renderForms(project) {
   els.acceptanceForm.evidence.value = "";
   els.reviewForm.comment.value = "";
   els.settlementForm.requestedAmount.value = Math.max(project.contractAmount - project.paidAmount, 1);
-  els.settlementForm.deduction.value = 0;
+  deductionRows = [];
+  renderDeductionItems();
   els.settlementForm.reason.value = "";
   els.payForm.payComment.value = "";
+
+  const pendingSettlement = project.settlementRequests.find(item => item.status === "pending");
+  if (pendingSettlement && pendingSettlement.deductionItems && pendingSettlement.deductionItems.length > 0) {
+    els.payDeductionDetail.innerHTML = `
+      <div class="pay-deduction-list">
+        <span class="deduction-label">扣减明细</span>
+        ${pendingSettlement.deductionItems.map(item => `
+          <div class="pay-deduction-row">
+            <span class="pay-deduction-type">${item.type}</span>
+            <span class="pay-deduction-amount">${money(item.amount)}</span>
+            <span class="pay-deduction-desc">${item.description || "-"}</span>
+          </div>
+        `).join("")}
+        <div class="deduction-total">
+          <span>扣减合计</span>
+          <strong>${money(pendingSettlement.deduction)}</strong>
+        </div>
+        <div class="deduction-total">
+          <span>实付金额</span>
+          <strong>${money(pendingSettlement.finalAmount)}</strong>
+        </div>
+      </div>
+    `;
+  } else if (pendingSettlement) {
+    els.payDeductionDetail.innerHTML = `
+      <div class="pay-deduction-list">
+        <div class="deduction-total">
+          <span>扣减合计</span>
+          <strong>${money(pendingSettlement.deduction)}</strong>
+        </div>
+        <div class="deduction-total">
+          <span>实付金额</span>
+          <strong>${money(pendingSettlement.finalAmount)}</strong>
+        </div>
+      </div>
+    `;
+  } else {
+    els.payDeductionDetail.innerHTML = "";
+  }
 
   const hasPendingAcceptance = project.acceptanceRequests.some(item => item.status === "pending");
   const hasApprovedAcceptance = project.acceptanceRequests.some(item => item.status === "approved");
@@ -233,6 +334,42 @@ function formData(form) {
 }
 
 function bindEvents() {
+  els.addDeductionBtn.addEventListener("click", () => {
+    addDeductionRow();
+  });
+
+  els.deductionItems.addEventListener("click", event => {
+    const btn = event.target.closest(".btn-remove-deduction");
+    if (!btn) return;
+    const index = Number(btn.dataset.index);
+    removeDeductionRow(index);
+  });
+
+  els.deductionItems.addEventListener("input", event => {
+    const field = event.target.dataset.field;
+    if (!field) return;
+    const row = event.target.closest(".deduction-row");
+    if (!row) return;
+    const index = Number(row.dataset.index);
+    if (field === "amount") {
+      deductionRows[index].amount = Number(event.target.value || 0);
+    } else if (field === "description") {
+      deductionRows[index].description = event.target.value;
+    }
+    updateDeductionTotal();
+  });
+
+  els.deductionItems.addEventListener("change", event => {
+    const field = event.target.dataset.field;
+    if (!field) return;
+    const row = event.target.closest(".deduction-row");
+    if (!row) return;
+    const index = Number(row.dataset.index);
+    if (field === "type") {
+      deductionRows[index].type = event.target.value;
+    }
+  });
+
   els.roleSelect.addEventListener("change", event => {
     state.selectedUserId = event.target.value;
     render();
@@ -298,7 +435,11 @@ function bindEvents() {
     const user = currentUser();
     const body = formData(els.settlementForm);
     body.requestedAmount = Number(body.requestedAmount);
-    body.deduction = Number(body.deduction || 0);
+    body.deductionItems = deductionRows.map(row => ({
+      type: row.type,
+      amount: Number(row.amount || 0),
+      description: row.description
+    }));
     body.requestedBy = user.name;
     try {
       await postAction(`/api/projects/${project.id}/settlement`, body);

@@ -382,13 +382,26 @@ async function handleApi(req, res, pathname) {
         throw new Error("项目已结算，不能重复申请");
       }
       const requestedAmount = requireNumber(body.requestedAmount, "申请结算金额", 1, project.contractAmount);
-      const deduction = requireNumber(body.deduction || 0, "扣减金额", 0, requestedAmount);
+      const rawItems = Array.isArray(body.deductionItems) ? body.deductionItems : [];
+      const deductionItems = [];
+      for (let i = 0; i < rawItems.length; i++) {
+        const item = rawItems[i];
+        const type = requireText(item.type, `第${i + 1}条扣减类型`);
+        const amount = requireNumber(item.amount, `第${i + 1}条扣减金额`, 0.01, requestedAmount);
+        const description = typeof item.description === "string" ? item.description.trim() : "";
+        deductionItems.push({ id: makeId("d"), type, amount, description });
+      }
+      const deduction = deductionItems.reduce((sum, item) => sum + item.amount, 0);
+      if (deduction > requestedAmount) {
+        throw new Error(`扣减总额 ${deduction.toFixed(2)} 元超过申请金额 ${requestedAmount.toFixed(2)} 元，请调整扣减明细`);
+      }
       const reason = requireText(body.reason, "结算说明");
       const requestedBy = requireText(body.requestedBy, "申请人");
       project.settlementRequests.push({
         id: makeId("s"),
         requestedAmount,
         deduction,
+        deductionItems,
         finalAmount: requestedAmount - deduction,
         reason,
         status: "pending",
@@ -400,7 +413,7 @@ async function handleApi(req, res, pathname) {
         payComment: ""
       });
       refreshProjectStatus(project);
-      appendEvent(project, "结算申请", requestedBy, `申请结算 ${requestedAmount - deduction} 元。`);
+      appendEvent(project, "结算申请", requestedBy, `申请结算 ${requestedAmount - deduction} 元，扣减 ${deduction} 元。`);
     }
 
     if (action === "settlement-pay") {

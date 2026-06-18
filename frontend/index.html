@@ -102,7 +102,17 @@
                   <span class="hint">验收通过后可提交</span>
                 </div>
                 <label>申请金额<input name="requestedAmount" type="number" min="1" required /></label>
-                <label>扣减金额<input name="deduction" type="number" min="0" value="0" /></label>
+                <div class="deduction-section">
+                  <div class="section-head">
+                    <span class="deduction-label">扣减明细</span>
+                    <button type="button" class="btn-add-deduction">+ 添加扣减</button>
+                  </div>
+                  <div id="deductionItems"></div>
+                  <div class="deduction-total">
+                    <span>扣减合计</span>
+                    <strong id="deductionTotal">¥0</strong>
+                  </div>
+                </div>
                 <label>结算说明<textarea name="reason" rows="3" required></textarea></label>
                 <button type="submit">提交结算申请</button>
               </form>
@@ -112,6 +122,7 @@
                   <h2>财务确认</h2>
                   <span class="hint">结算专员</span>
                 </div>
+                <div id="payDeductionDetail"></div>
                 <label>确认说明<textarea name="payComment" rows="3" required></textarea></label>
                 <button type="submit">确认结算</button>
               </form>

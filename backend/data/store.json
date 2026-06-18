@@ -42,7 +42,7 @@
       "statusText": "施工中",
       "riskLevel": "中",
       "deadline": "2026-07-22",
-      "updatedAt": "2026-06-18T01:27:47.345Z",
+      "updatedAt": "2026-06-18T01:57:57.734Z",
       "progressReports": [
         {
           "id": "r-seed-1",
@@ -51,18 +51,18 @@
           "summary": "主路基层完成，亲水平台钢构安装完成 70%。",
           "blockers": "夜间噪声审批未批复，西侧铺装班组暂缓进场。",
           "reporter": "周承包",
-          "createdAt": "2026-06-18T01:27:47.345Z"
+          "createdAt": "2026-06-18T01:57:57.734Z"
         }
       ],
       "acceptanceRequests": [],
       "settlementRequests": [],
       "events": [
         {
-          "id": "e-b3c7b291",
+          "id": "e-153fa96f",
           "type": "立项",
           "actor": "系统",
           "message": "项目已进入施工进度跟踪。",
-          "createdAt": "2026-06-18T01:27:47.345Z"
+          "createdAt": "2026-06-18T01:57:57.734Z"
         }
       ]
     },
@@ -78,11 +78,11 @@
       "settlementAmount": 0,
       "progress": 100,
       "stage": "竣工资料",
-      "status": "acceptance_requested",
-      "statusText": "待验收",
+      "status": "accepted",
+      "statusText": "验收通过",
       "riskLevel": "低",
       "deadline": "2026-06-29",
-      "updatedAt": "2026-06-18T01:27:47.345Z",
+      "updatedAt": "2026-06-18T01:58:54.046Z",
       "progressReports": [
         {
           "id": "r-seed-2",
@@ -91,7 +91,7 @@
           "summary": "屋面防水、墙面修补和电路整理均已完成。",
           "blockers": "等待建设单位组织联合验收。",
           "reporter": "周承包",
-          "createdAt": "2026-06-18T01:27:47.345Z"
+          "createdAt": "2026-06-18T01:57:57.734Z"
         }
       ],
       "acceptanceRequests": [
@@ -99,23 +99,30 @@
           "id": "a-seed-1",
           "scope": "教学楼二至四层修缮工程",
           "evidence": "竣工图、材料合格证、现场照片已提交。",
-          "status": "pending",
-          "statusText": "待验收",
+          "status": "approved",
+          "statusText": "验收通过",
           "requestedBy": "周承包",
-          "requestedAt": "2026-06-18T01:27:47.345Z",
-          "reviewedBy": "",
-          "reviewedAt": "",
-          "comment": ""
+          "requestedAt": "2026-06-18T01:57:57.734Z",
+          "reviewedBy": "许监理",
+          "reviewedAt": "2026-06-18T01:58:54.046Z",
+          "comment": "验收通过"
         }
       ],
       "settlementRequests": [],
       "events": [
         {
-          "id": "e-afcd143a",
+          "id": "e-178c647c",
+          "type": "验收通过",
+          "actor": "许监理",
+          "message": "验收通过",
+          "createdAt": "2026-06-18T01:58:54.046Z"
+        },
+        {
+          "id": "e-ad794f6f",
           "type": "验收申请",
           "actor": "周承包",
           "message": "提交教学楼二至四层修缮工程验收。",
-          "createdAt": "2026-06-18T01:27:47.345Z"
+          "createdAt": "2026-06-18T01:57:57.734Z"
         }
       ]
     }
