@@ -421,8 +421,24 @@ async function handleApi(req, res, pathname) {
       if (!pending) {
         throw new Error("没有待确认的结算申请");
       }
+      const rawItems = Array.isArray(body.deductionItems) ? body.deductionItems : [];
+      const deductionItems = [];
+      for (let i = 0; i < rawItems.length; i++) {
+        const item = rawItems[i];
+        const type = requireText(item.type, `第${i + 1}条扣减类型`);
+        const amount = requireNumber(item.amount, `第${i + 1}条扣减金额`, 0.01, pending.requestedAmount);
+        const description = typeof item.description === "string" ? item.description.trim() : "";
+        deductionItems.push({ id: item.id || makeId("d"), type, amount, description });
+      }
+      const deduction = deductionItems.reduce((sum, item) => sum + item.amount, 0);
+      if (deduction > pending.requestedAmount) {
+        throw new Error(`扣减总额 ${deduction.toFixed(2)} 元超过申请金额 ${pending.requestedAmount.toFixed(2)} 元，请调整扣减明细`);
+      }
       const paidBy = requireText(body.paidBy, "确认人");
       const payComment = requireText(body.payComment, "确认说明");
+      pending.deductionItems = deductionItems;
+      pending.deduction = deduction;
+      pending.finalAmount = pending.requestedAmount - deduction;
       pending.status = "paid";
       pending.statusText = "已结算";
       pending.paidBy = paidBy;
@@ -431,7 +447,7 @@ async function handleApi(req, res, pathname) {
       project.settlementAmount = pending.finalAmount;
       project.paidAmount = Math.min(project.contractAmount, project.paidAmount + pending.finalAmount);
       refreshProjectStatus(project);
-      appendEvent(project, "结算确认", paidBy, payComment);
+      appendEvent(project, "结算确认", paidBy, `确认结算 ${pending.finalAmount} 元，扣减 ${deduction} 元。${payComment}`);
     }
 
     project.updatedAt = now();

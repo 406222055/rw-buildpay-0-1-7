@@ -74,15 +74,15 @@
       "contractor": "荣筑工程",
       "supervisor": "信合监理",
       "contractAmount": 760000,
-      "paidAmount": 228000,
-      "settlementAmount": 0,
+      "paidAmount": 737000,
+      "settlementAmount": 509000,
       "progress": 100,
       "stage": "竣工资料",
-      "status": "accepted",
-      "statusText": "验收通过",
+      "status": "settled",
+      "statusText": "已结算",
       "riskLevel": "低",
       "deadline": "2026-06-29",
-      "updatedAt": "2026-06-18T01:58:54.046Z",
+      "updatedAt": "2026-06-18T02:23:35.386Z",
       "progressReports": [
         {
           "id": "r-seed-2",
@@ -108,8 +108,51 @@
           "comment": "验收通过"
         }
       ],
-      "settlementRequests": [],
+      "settlementRequests": [
+        {
+          "id": "s-fe2285d5",
+          "requestedAmount": 532000,
+          "deduction": 23000,
+          "deductionItems": [
+            {
+              "id": "d-0351a123",
+              "type": "质量扣减",
+              "amount": 15000,
+              "description": "墙面存在裂纹需修补"
+            },
+            {
+              "id": "d-c60d6f3b",
+              "type": "工期扣减",
+              "amount": 8000,
+              "description": "工期延迟2天"
+            }
+          ],
+          "finalAmount": 509000,
+          "reason": "教学楼修缮工程已验收通过，申请结算。",
+          "status": "paid",
+          "statusText": "已结算",
+          "requestedBy": "周承包",
+          "requestedAt": "2026-06-18T02:18:03.975Z",
+          "paidBy": "陈财务",
+          "paidAt": "2026-06-18T02:23:35.386Z",
+          "payComment": "审核通过，已核算扣减明细"
+        }
+      ],
       "events": [
+        {
+          "id": "e-5da2529b",
+          "type": "结算确认",
+          "actor": "陈财务",
+          "message": "确认结算 509000 元，扣减 23000 元。审核通过，已核算扣减明细",
+          "createdAt": "2026-06-18T02:23:35.386Z"
+        },
+        {
+          "id": "e-54ebd01a",
+          "type": "结算申请",
+          "actor": "周承包",
+          "message": "申请结算 532000 元，扣减 0 元。",
+          "createdAt": "2026-06-18T02:18:03.975Z"
+        },
         {
           "id": "e-178c647c",
           "type": "验收通过",

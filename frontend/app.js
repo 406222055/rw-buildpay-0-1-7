@@ -22,7 +22,9 @@ const els = {
   deductionItems: document.querySelector("#deductionItems"),
   deductionTotal: document.querySelector("#deductionTotal"),
   addDeductionBtn: document.querySelector(".btn-add-deduction"),
-  payDeductionDetail: document.querySelector("#payDeductionDetail")
+  payDeductionItems: document.querySelector("#payDeductionItems"),
+  payDeductionTotal: document.querySelector("#payDeductionTotal"),
+  addPayDeductionBtn: document.querySelector(".btn-add-pay-deduction")
 };
 
 function money(value) {
@@ -201,6 +203,7 @@ function renderTimeline(project) {
 const DEDUCTION_TYPES = ["质量扣减", "工期扣减", "违约扣减", "变更扣减", "其他扣减"];
 
 let deductionRows = [];
+let payDeductionRows = [];
 
 function addDeductionRow(type, amount, description) {
   const index = deductionRows.length;
@@ -234,6 +237,38 @@ function updateDeductionTotal() {
   els.deductionTotal.textContent = money(total);
 }
 
+function addPayDeductionRow(type, amount, description) {
+  const index = payDeductionRows.length;
+  payDeductionRows.push({ type: type || DEDUCTION_TYPES[0], amount: amount || 0, description: description || "" });
+  renderPayDeductionItems();
+}
+
+function removePayDeductionRow(index) {
+  payDeductionRows.splice(index, 1);
+  renderPayDeductionItems();
+}
+
+function renderPayDeductionItems() {
+  els.payDeductionItems.innerHTML = payDeductionRows.map((row, index) => `
+    <div class="deduction-row" data-index="${index}">
+      <label>扣减类型
+        <select data-field="type">
+          ${DEDUCTION_TYPES.map(t => `<option value="${t}"${row.type === t ? " selected" : ""}>${t}</option>`).join("")}
+        </select>
+      </label>
+      <label>金额<input type="number" min="0" step="0.01" data-field="amount" value="${row.amount}" /></label>
+      <label>说明<input type="text" data-field="description" value="${row.description}" placeholder="扣减原因说明" /></label>
+      <button type="button" class="btn-remove-deduction" data-index="${index}" title="删除此条">✕</button>
+    </div>
+  `).join("");
+  updatePayDeductionTotal();
+}
+
+function updatePayDeductionTotal() {
+  const total = payDeductionRows.reduce((sum, row) => sum + Number(row.amount || 0), 0);
+  els.payDeductionTotal.textContent = money(total);
+}
+
 function setFormDisabled(form, disabled) {
   form.setAttribute("aria-disabled", disabled ? "true" : "false");
   [...form.elements].forEach(element => {
@@ -259,42 +294,15 @@ function renderForms(project) {
 
   const pendingSettlement = project.settlementRequests.find(item => item.status === "pending");
   if (pendingSettlement && pendingSettlement.deductionItems && pendingSettlement.deductionItems.length > 0) {
-    els.payDeductionDetail.innerHTML = `
-      <div class="pay-deduction-list">
-        <span class="deduction-label">扣减明细</span>
-        ${pendingSettlement.deductionItems.map(item => `
-          <div class="pay-deduction-row">
-            <span class="pay-deduction-type">${item.type}</span>
-            <span class="pay-deduction-amount">${money(item.amount)}</span>
-            <span class="pay-deduction-desc">${item.description || "-"}</span>
-          </div>
-        `).join("")}
-        <div class="deduction-total">
-          <span>扣减合计</span>
-          <strong>${money(pendingSettlement.deduction)}</strong>
-        </div>
-        <div class="deduction-total">
-          <span>实付金额</span>
-          <strong>${money(pendingSettlement.finalAmount)}</strong>
-        </div>
-      </div>
-    `;
-  } else if (pendingSettlement) {
-    els.payDeductionDetail.innerHTML = `
-      <div class="pay-deduction-list">
-        <div class="deduction-total">
-          <span>扣减合计</span>
-          <strong>${money(pendingSettlement.deduction)}</strong>
-        </div>
-        <div class="deduction-total">
-          <span>实付金额</span>
-          <strong>${money(pendingSettlement.finalAmount)}</strong>
-        </div>
-      </div>
-    `;
+    payDeductionRows = pendingSettlement.deductionItems.map(item => ({
+      type: item.type,
+      amount: item.amount,
+      description: item.description || ""
+    }));
   } else {
-    els.payDeductionDetail.innerHTML = "";
+    payDeductionRows = [];
   }
+  renderPayDeductionItems();
 
   const hasPendingAcceptance = project.acceptanceRequests.some(item => item.status === "pending");
   const hasApprovedAcceptance = project.acceptanceRequests.some(item => item.status === "approved");
@@ -367,6 +375,42 @@ function bindEvents() {
     const index = Number(row.dataset.index);
     if (field === "type") {
       deductionRows[index].type = event.target.value;
+    }
+  });
+
+  els.addPayDeductionBtn.addEventListener("click", () => {
+    addPayDeductionRow();
+  });
+
+  els.payDeductionItems.addEventListener("click", event => {
+    const btn = event.target.closest(".btn-remove-deduction");
+    if (!btn) return;
+    const index = Number(btn.dataset.index);
+    removePayDeductionRow(index);
+  });
+
+  els.payDeductionItems.addEventListener("input", event => {
+    const field = event.target.dataset.field;
+    if (!field) return;
+    const row = event.target.closest(".deduction-row");
+    if (!row) return;
+    const index = Number(row.dataset.index);
+    if (field === "amount") {
+      payDeductionRows[index].amount = Number(event.target.value || 0);
+    } else if (field === "description") {
+      payDeductionRows[index].description = event.target.value;
+    }
+    updatePayDeductionTotal();
+  });
+
+  els.payDeductionItems.addEventListener("change", event => {
+    const field = event.target.dataset.field;
+    if (!field) return;
+    const row = event.target.closest(".deduction-row");
+    if (!row) return;
+    const index = Number(row.dataset.index);
+    if (field === "type") {
+      payDeductionRows[index].type = event.target.value;
     }
   });
 
@@ -454,6 +498,11 @@ function bindEvents() {
     const project = currentProject();
     const user = currentUser();
     const body = formData(els.payForm);
+    body.deductionItems = payDeductionRows.map(row => ({
+      type: row.type,
+      amount: Number(row.amount || 0),
+      description: row.description
+    }));
     body.paidBy = user.name;
     try {
       await postAction(`/api/projects/${project.id}/settlement-pay`, body);

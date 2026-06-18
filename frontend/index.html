@@ -122,7 +122,17 @@
                   <h2>财务确认</h2>
                   <span class="hint">结算专员</span>
                 </div>
-                <div id="payDeductionDetail"></div>
+                <div class="deduction-section">
+                  <div class="section-head">
+                    <span class="deduction-label">扣减明细</span>
+                    <button type="button" class="btn-add-pay-deduction">+ 添加扣减</button>
+                  </div>
+                  <div id="payDeductionItems"></div>
+                  <div class="deduction-total">
+                    <span>扣减合计</span>
+                    <strong id="payDeductionTotal">¥0</strong>
+                  </div>
+                </div>
                 <label>确认说明<textarea name="payComment" rows="3" required></textarea></label>
                 <button type="submit">确认结算</button>
               </form>
